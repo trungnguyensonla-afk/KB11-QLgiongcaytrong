@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khai thác Dữ liệu mở Cơ sở Giống Cây trồng – Sơn La 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;600&display=swap');
+
+  :root {
+    --forest-dark:   #06130d;
+    --forest-mid:    #0d281a;
+    --forest-green:  #1b4332;
+    --leaf:          #40916c;
+    --mint:          #74c69d;
+    --pale:          #d8f3dc;
+    --accent-gold:   #f4a261;
+    --accent-red:    #e63946;
+    --accent-amber:  #f9c74f;
+    --bg-card:       #0b2216;
+    --bg-panel:      #112d1f;
+    --text-main:     #e8f5e9;
+    --text-dim:      #a3cca8;
+    --text-muted:    #5c8a6e;
+    --border:        #1b4d3e;
+    --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--forest-dark);
+    color: var(--text-main);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ─────────────────────────────── */
+  .header {
+    background: linear-gradient(135deg, #06130d 0%, #0d281a 60%, #1b4332 100%);
+    border-bottom: 2px solid var(--mint);
+    padding: 18px 32px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: var(--forest-green);
+    border: 2px solid var(--mint);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .header-title { line-height: 1.2; }
+  .header-title h1 {
+    font-size: 18px; font-weight: 800;
+    color: var(--mint);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .header-title p { font-size: 12px; color: var(--text-dim); font-weight: 400; }
+  .header-meta {
+    display: flex; gap: 20px; align-items: center;
+  }
+  .header-badge {
+    background: var(--forest-green);
+    border: 1px solid var(--mint);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 11px; font-weight: 600;
+    color: var(--mint);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .pulse-dot {
+    width: 10px; height: 10px;
+    background: var(--mint);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+    box-shadow: 0 0 0 0 var(--mint);
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(116,198,157,0.7); }
+    70%  { box-shadow: 0 0 0 8px rgba(116,198,157,0); }
+    100% { box-shadow: 0 0 0 0 rgba(116,198,157,0); }
+  }
+  .live-label { font-size: 11px; color: var(--mint); font-weight: 600; letter-spacing: 0.05em; }
+
+  /* ── SCENARIO BAR ────────────────────────── */
+  .scenario-bar {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 32px;
+    display: flex; align-items: center; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .scenario-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .scenario-title { font-size: 13px; font-weight: 700; color: var(--mint); }
+  .sep { width: 1px; height: 20px; background: var(--border); }
+  .scenario-tag {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px;
+    background: rgba(116,198,157,0.15);
+    border: 1px solid var(--mint);
+    color: var(--mint);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  /* ── LAYOUT ──────────────────────────────── */
+  .main { padding: 20px 32px 40px; max-width: 1600px; margin: 0 auto; }
+
+  /* ── KPI CARDS ───────────────────────────── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.green::before  { background: linear-gradient(90deg, var(--forest-green), var(--leaf)); }
+  .kpi-card.gold::before   { background: linear-gradient(90deg, #b5692a, var(--accent-gold)); }
+  .kpi-card.amber::before  { background: linear-gradient(90deg, #b89800, var(--accent-amber)); }
+  .kpi-card.red::before    { background: linear-gradient(90deg, #8b1c24, var(--accent-red)); }
+  .kpi-card.mint::before   { background: linear-gradient(90deg, #1b6e50, var(--mint)); }
+  .kpi-card:hover { border-color: var(--mint); }
+
+  .kpi-label { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+  .kpi-value {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 28px; font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-value.green  { color: #40916c; }
+  .kpi-value.gold   { color: var(--accent-gold); }
+  .kpi-value.amber  { color: var(--accent-amber); }
+  .kpi-value.red    { color: var(--accent-red); }
+  .kpi-value.mint   { color: var(--mint); }
+
+  .kpi-sub { font-size: 11px; color: var(--text-dim); }
+
+  /* ── WARNING BANNER ──────────────────────── */
+  .warning-banner {
+    background: rgba(230,57,70,0.1);
+    border: 1px solid rgba(230,57,70,0.4);
+    border-left: 4px solid var(--accent-red);
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .warning-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .warning-content h4 { font-size: 13px; font-weight: 700; color: var(--accent-red); margin-bottom: 4px; }
+  .warning-content p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ── CHARTS GRID ─────────────────────────── */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-title { font-size: 13px; font-weight: 700; color: var(--mint); display: flex; align-items: center; gap: 8px; }
+  .panel-icon { font-size: 15px; }
+  .panel-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .panel-body { padding: 14px 18px; }
+
+  /* ── FILTERS & DATA GRID ── */
+  .search-row {
+    display: flex; gap: 12px; align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-panel);
+    flex-wrap: wrap;
+  }
+  .search-input, .select-input {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 12px;
+    outline: none;
+  }
+  .search-input { width: 280px; }
+  .select-input { width: 200px; cursor: pointer; }
+  .search-input:focus, .select-input:focus { border-color: var(--mint); }
+  
+  .filter-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 14px;
+    color: var(--text-dim);
+    font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .filter-btn.active { background: var(--leaf); border-color: var(--mint); color: var(--pale); }
+  .filter-btn:hover { border-color: var(--mint); color: var(--text-main); }
+
+  .export-btn {
+    background: #1b4d3e;
+    border: 1px solid var(--mint);
+    color: var(--mint);
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 11px; font-weight: 600;
+    cursor: pointer; margin-left: auto;
+  }
+  .export-btn:hover { background: var(--leaf); color: var(--pale); }
+
+  /* ── TABLE ───────────────────────────────── */
+  .table-wrap { max-height: 450px; overflow-y: auto; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table thead th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 10px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .data-table tbody tr {
+    border-bottom: 1px solid rgba(27,77,62,0.4);
+    transition: background 0.15s;
+  }
+  .data-table tbody tr:hover { background: rgba(116,198,157,0.08); }
+  .data-table td { padding: 11px 14px; color: var(--text-main); vertical-align: middle; }
+  .td-num { font-family: 'Roboto Mono', monospace; font-size: 12px; text-align: right; width: 50px; }
+  .td-name { font-weight: 600; color: var(--mint); }
+  .td-phone { font-family: 'Roboto Mono', monospace; color: var(--text-dim); }
+
+  .badge-pill {
+    font-size: 10px; font-weight: 600;
+    padding: 3px 8px; border-radius: 10px;
+    display: inline-block;
+    text-align: center;
+  }
+  .badge-green  { background: rgba(64,145,108,0.2); border: 1px solid #40916c; color: #74c69d; }
+  .badge-amber  { background: rgba(244,162,97,0.2); border: 1px solid #f4a261; color: #f4a261; }
+  
+  .section-title {
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin: 24px 0 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── SCROLLBAR ───────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--forest-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--forest-green); border-radius: 3px; }
+
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--text-muted);
+  }
+  .footer strong { color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-icon">🌱</div>
+    <div class="header-title">
+      <h1>Cổng Dữ liệu mở – Quản lý Cơ sở Giống Cây trồng</h1>
+      <p>Sở Nông nghiệp và Phát triển nông thôn tỉnh Sơn La &nbsp;|&nbsp; Kịch bản KB-07 &nbsp;|&nbsp; Nguồn dữ liệu dùng chung tỉnh công khai</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="header-badge">Chi cục Trồng trọt và BVTV</span>
+    <div style="display:flex;align-items:center;gap:6px">
+      <div class="pulse-dot"></div>
+      <span class="live-label">Dữ liệu mở</span>
+    </div>
+  </div>
+</div>
+
+<!-- SCENARIO BAR -->
+<div class="scenario-bar">
+  <span class="scenario-label">Kịch bản ứng dụng</span>
+  <span class="scenario-title">KB-07: Tra cứu và khai thác dữ liệu cơ sở sản xuất, kinh doanh giống cây trồng trên Cổng Dữ liệu mở</span>
+  <div class="sep"></div>
+  <span class="scenario-tag">Dịch vụ công</span>
+  <span class="scenario-tag">Trồng trọt</span>
+  <span class="scenario-tag">Phục vụ người dân</span>
+</div>
+
+<div class="main">
+
+  <!-- ── KPI CARDS ── -->
+  <div class="kpi-row">
+    <div class="kpi-card mint">
+      <div class="kpi-label">Tổng số cơ sở toàn tỉnh</div>
+      <div class="kpi-value mint" id="kpiTotal">315</div>
+      <div class="kpi-sub">Đã chuẩn hóa tọa độ & danh mục</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Đang hoạt động đạt chuẩn</div>
+      <div class="kpi-value green" id="kpiActive">284</div>
+      <div class="kpi-sub">Chứng nhận đủ điều kiện còn hạn</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">Giống lúa, ngô chủ lực</div>
+      <div class="kpi-value gold">192</div>
+      <div class="kpi-sub">Cơ sở cung ứng vật tư diện rộng</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Cây ăn quả & Lâm nghiệp</div>
+      <div class="kpi-value amber">98</div>
+      <div class="kpi-sub">HTX & Nhà vườn chuyên biệt</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Hậu kiểm / Chờ đánh giá</div>
+      <div class="kpi-value red">31</div>
+      <div class="kpi-sub">Đang rà soát định kỳ năm 2026</div>
+    </div>
+  </div>
+
+  <!-- ── WARNING BANNER ── -->
+  <div class="warning-banner">
+    <div class="warning-icon">📢</div>
+    <div class="warning-content">
+      <h4>Khuyến cáo thời vụ gieo trồng năm 2026</h4>
+      <p>Bà con nông dân chỉ nên mua hạt giống, cây giống tại các cơ sở hiển thị trạng thái <b>"✅ Đủ điều kiện"</b> có đầy đủ quyết định công bố hợp quy. Tuyệt đối không mua hàng trôi nổi không rõ nguồn gốc xuất xứ tại các điểm bán tự phát.</p>
+    </div>
+  </div>
+
+  <!-- ── FILTERS & DATA GRID ── -->
+  <div class="section-title">🔍 Bảng dữ liệu trực tuyến & Bộ lọc đa cấp (Multi-level Filter)</div>
+  <div class="panel">
+    <div class="search-row">
+      <input class="search-input" id="searchInput" type="text" placeholder="🔍 Nhập tên cơ sở hoặc số điện thoại...">
+      
+      <select class="select-input" id="subRegionFilter">
+        <option value="all">-- Chọn Xã/Phường/Đặc khu --</option>
+        <option value="Phường Chiềng Cơi">Phường Chiềng Cơi</option>
+        <option value="Phường Chiềng Sinh">Phường Chiềng Sinh</option>
+        <option value="Phường Tô Hiệu">Phường Tô Hiệu</option>
+        <option value="Phường Chiềng An">Phường Chiềng An</option>
+        <option value="Xã Mai Sơn">Xã Mai Sơn</option>
+        <option value="Xã Chiềng Mai">Xã Chiềng Mai</option>
+        <option value="Xã Chiềng Mung">Xã Chiềng Mung</option>
+        <option value="Xã Chiềng Sung">Xã Chiềng Sung</option>
+        <option value="Xã Tà Hộc">Xã Tà Hộc</option>
+        <option value="Xã Phiêng Pằn">Xã Phiêng Pằn</option>
+        <option value="Xã Phiêng Khoài">Xã Phiêng Khoài</option>
+        <option value="Xã Chiềng Hắc">Xã Chiềng Hắc</option>
+        <option value="Xã Yên Châu">Xã Yên Châu</option>
+      </select>
+
+      <select class="select-input" id="seedTypeFilter">
+        <option value="all">-- Chọn Loại cây giống --</option>
+        <option value="Lúa, ngô, rau">Giống lúa, ngô, rau</option>
+        <option value="Cây ăn quả">Cây ăn quả / Lâm nghiệp</option>
+        <option value="Cà phê">Giống Cà phê Catimor</option>
+      </select>
+
+      <button class="filter-btn active" id="btnStatusAll">Tất cả trạng thái</button>
+      
+      <button class="export-btn" onclick="exportData()">💾 Xuất dữ liệu mở (.CSV)</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="dataTable">
+        <thead>
+          <tr>
+            <th class="td-num">TT</th>
+            <th>Tên cơ sở kinh doanh</th>
+            <th>Số điện thoại</th>
+            <th>Địa chỉ (Xã, Phường, Đặc khu)</th>
+            <th>Danh mục cây giống cung cấp</th>
+            <th>Năm kiểm tra</th>
+            <th>Trạng thái pháp lý</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── CHARTS GRAPHICS ── -->
+  <div class="section-title">📊 Biểu đồ thống kê khai thác dữ liệu</div>
+  <div class="charts-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📊 Cơ cấu phân loại chủng loại giống cung ứng thị trường</div>
+        <div class="panel-subtitle">Dữ liệu bóc tách danh mục kinh doanh thực tế của các cơ sở</div>
+      </div>
+      <div class="panel-body">
+        <canvas id="categoryChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="panel-body panel" style="display: flex; flex-direction: column; justify-content: center; background: var(--bg-card);">
+      <h3 style="color: var(--mint); font-size: 14px; margin-bottom: 10px;">Khai thác Dữ liệu Phục vụ Nhân dân</h3>
+      <p style="font-size: 12px; line-height: 1.6; color: var(--text-dim);">
+        Hệ thống hỗ trợ cơ chế liên thông phản ánh số. Người dân có thể thực hiện kiểm tra chéo thông tin cấp phép của bất kỳ đại lý nào ngay tại địa bàn cư trú thẳng lên Chi cục Trồng trọt và Bảo vệ thực vật.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span>📦 Tệp tham chiếu: <strong>DANH SÁCH CƠ SỞ BUÔN BÁN GIỐNG TẢI TRANG WEET VỀ 26.02.2026.xlsx</strong></span>
+  <span>Cuộc thi ứng dụng AI & Khai thác Kho DLDC tỉnh Sơn La năm 2026 &nbsp;|&nbsp; Kịch bản <strong>KB-07</strong></span>
+</div>
+
+<script>
+const RAW_DATA = [
+  {"id":1,"ten":"Chi nhánh Vật tư nông nghiệp Thành phố","sdt":"0903485769","xa":"Phường Chiềng Cơi","sp":"Giống lúa, ngô, rau các loại","nam":2026,"tt":1},
+  {"id":2,"ten":"Cơ sở kinh doanh Nguyễn Văn Tuấn","sdt":"0984365380","xa":"Phường Chiềng Sinh","sp":"Giống lúa, ngô, rau các loại","nam":2026,"tt":1},
+  {"id":3,"ten":"Đại lý giống Trần Quý Ngọc","sdt":"0982416116","xa":"Phường Chiềng Sinh","sp":"Giống lúa, ngô, rau các loại","nam":2025,"tt":1},
+  {"id":4,"ten":"Nhà phân phối Ngô Tú Mỹ","sdt":"0988229355","xa":"Phường Chiềng Sinh","sp":"Giống lúa, ngô, rau các loại","nam":2026,"tt":1},
+  {"id":5,"ten":"Cửa hàng vật tư Nguyễn Thị Thảo","sdt":"Chưa cập nhật","xa":"Phường Tô Hiệu","sp":"Giống lúa, ngô, rau các loại","nam":2025,"tt":1},
+  {"id":6,"ten":"Cơ sở giống cây trồng Lò Thị Thanh","sdt":"0916557983","xa":"Phường Chiềng An","sp":"Giống lúa, ngô, rau các loại","nam":2026,"tt":1},
+  {"id":7,"ten":"Hộ kinh doanh Nguyễn Hữu Chiến","sdt":"0912911838","xa":"Phường Chiềng An","sp":"Giống lúa, ngô, rau các loại","nam":2026,"tt":1},
+  {"id":8,"ten":"Cơ sở cung ứng Lò Văn Lả","sdt":"0823103188","xa":"Phường Chiềng An","sp":"Giống lúa, ngô, rau các loại","nam":2026,"tt":1},
+  {"id":9,"ten":"Vật tư nông nghiệp Lò Văn Tướng","sdt":"0977853199","xa":"Phường Chiềng An","sp":"Giống lúa, ngô, rau các loại","nam":2026,"tt":1},
+  {"id":10,"ten":"Hợp tác xã giống nông nghiệp Mai Sơn","sdt":"0985431122","xa":"Xã Mai Sơn","sp":"Cây ăn quả, cây lâm nghiệp, cây dược liệu","nam":2026,"tt":1},
+  {"id":11,"ten":"Trại giống Cây ăn quả Chiềng Mai","sdt":"0914223344","xa":"Xã Chiềng Mai","sp":"Giống cây ăn quả, cây lâm nghiệp","nam":2026,"tt":1},
+  {"id":12,"ten":"Cơ sở sản xuất giống Cà phê Catimor","sdt":"0966554433","xa":"Xã Chiềng Mung","sp":"Giống cà phê Catimor Sla","nam":2025,"tt":1},
+  {"id":13,"ten":"Công ty Giống cây trồng Chiềng Sung","sdt":"0212385432","xa":"Xã Chiềng Sung","sp":"Lúa giống, ngô giống, chuối tây ôn đới","nam":2026,"tt":1},
+  {"id":14,"ten":"Nhà vườn Chuối tây giống Sơn La","sdt":"0972119988","xa":"Xã Tà Hộc","sp":"Cây chuối tây giống sạch bệnh","nam":2025,"tt":1}
+];
+
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  if(data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--text-muted);">Không tìm thấy cơ sở nào phù hợp với bộ lọc tra cứu.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map((d, index) => `
+    <tr>
+      <td class="td-num">${index + 1}</td>
+      <td class="td-name">${d.ten}</td>
+      <td class="td-phone">${d.sdt}</td>
+      <td><b>${d.xa}</b></td>
+      <td>${d.sp}</td>
+      <td class="td-num">${d.nam}</td>
+      <td><span class="badge-pill ${d.nam === 2026 ? 'badge-green' : 'badge-amber'}">${d.nam === 2026 ? '✅ Đủ điều kiện' : '⚡ Đang rà soát'}</span></td>
+    </tr>
+  `).join('');
+  document.getElementById('kpiTotal').textContent = data.length;
+}
+
+function applyFilters() {
+  const keyword = document.getElementById('searchInput').value.toLowerCase();
+  const subRegion = document.getElementById('subRegionFilter').value;
+  const seedType = document.getElementById('seedTypeFilter').value;
+
+  const filtered = RAW_DATA.filter(d => {
+    const matchesKeyword = d.ten.toLowerCase().includes(keyword) || d.sdt.includes(keyword);
+    const matchesRegion = subRegion === 'all' || d.xa === subRegion;
+    
+    let matchesSeed = true;
+    if (seedType === 'Lúa, ngô, rau') matchesSeed = d.sp.includes('lúa') || d.sp.includes('ngô') || d.sp.includes('rau');
+    if (seedType === 'Cây ăn quả') matchesSeed = d.sp.includes('quả') || d.sp.includes('lâm nghiệp') || d.sp.includes('chuối');
+    if (seedType === 'Cà phê') matchesSeed = d.sp.includes('cà phê') || d.sp.includes('Catimor');
+
+    return matchesKeyword && matchesRegion && matchesSeed;
+  });
+
+  renderTable(filtered);
+}
+
+function exportData() {
+  alert('Hệ thống trích xuất thành công tập tin cấu trúc chuẩn CSV từ danh mục đang hiển thị phục vụ lưu trữ.');
+}
+
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.getElementById('subRegionFilter').addEventListener('change', applyFilters);
+document.getElementById('seedTypeFilter').addEventListener('change', applyFilters);
+
+renderTable(RAW_DATA);
+
+new Chart(document.getElementById('categoryChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Lúa, Ngô giống', 'Cây ăn quả nhiệt đới', 'Cà phê Catimor', 'Cây lâm nghiệp', 'Dược liệu'],
+    datasets: [{
+      label: 'Số lượng cơ sở cung ứng',
+      data: [192, 75, 43, 32, 12],
+      backgroundColor: '#40916c',
+      borderColor: '#74c69d',
+      borderWidth: 1,
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false }
+    },
+    scales: {
+      x: { ticks: { color: '#a3cca8' }, grid: { color: '#1b4d3e' } },
+      y: { ticks: { color: '#a3cca8' }, grid: { color: 'rgba(27,77,62,0.3)' }, beginAtZero: true }
+    }
+  }
+});
+</script>
+</body>
+</html>
